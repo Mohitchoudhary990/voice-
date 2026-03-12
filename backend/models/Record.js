@@ -23,6 +23,15 @@ const RecordSchema = new mongoose.Schema({
         default: "pending"
     },
     qaFlags: [QAFlagSchema],
+    // Follow-up questionnaire answers (dynamic — only fields answered get saved)
+    rating:          { type: Number, min: 1, max: 5 },
+    quantityReason:  { type: String, default: "" },
+    labourCount:     { type: Number },
+    supervisorName:  { type: String, default: "" },
+    completionTime:  { type: String, default: "" },
+    safetyConcern:   { type: String, default: "" },
+    equipmentUsed:   { type: String, default: "" },
+    remarks:         { type: String, default: "" },
     // Metadata
     formTemplate: { type: String, default: "general" },
     agentId: { type: String, default: "anonymous" },

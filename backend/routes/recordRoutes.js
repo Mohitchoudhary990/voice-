@@ -128,6 +128,15 @@ router.post("/", async (req, res) => {
             condition: manualCondition,
             location: manualLocation,
             date: manualDate,
+            // ── Follow-up questionnaire answers (dynamic) ──────────────────
+            rating,
+            quantityReason,
+            labourCount,
+            supervisorName,
+            completionTime,
+            safetyConcern,
+            equipmentUsed,
+            remarks,
         } = req.body;
 
         if (!rawText) return res.status(400).json({ error: "rawText is required" });
@@ -154,7 +163,16 @@ router.post("/", async (req, res) => {
             qaStatus,
             qaFlags,
             formTemplate,
-            agentId
+            agentId,
+            // Follow-up answers — only persist fields that were actually answered
+            ...(rating !== undefined && { rating: Number(rating) }),
+            ...(quantityReason && { quantityReason }),
+            ...(labourCount !== undefined && !isNaN(Number(labourCount)) && { labourCount: Number(labourCount) }),
+            ...(supervisorName && { supervisorName }),
+            ...(completionTime && { completionTime }),
+            ...(safetyConcern && { safetyConcern }),
+            ...(equipmentUsed && { equipmentUsed }),
+            ...(remarks && { remarks }),
         });
 
         await newRecord.save();

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import QuestionWizard from './QuestionWizard';
 
 const API = '/api/records';
 
@@ -61,6 +62,12 @@ export default function VoiceRecorder({ onSaved }) {
     const [parsed, setParsed] = useState(emptyParsed);
     const [qaResult, setQaResult] = useState(null);
     const [saving, setSaving] = useState(false);
+
+    // ── Wizard state ───────────────────────────────────────────────────────────
+    const [showWizard, setShowWizard] = useState(false);
+    const [wizardDone, setWizardDone] = useState(false);
+    const [followUp, setFollowUp] = useState({});
+
     const recognitionRef = useRef(null);
 
     // ── Live QA + auto-detect on new transcript ────────────────────────────────
@@ -79,6 +86,15 @@ export default function VoiceRecorder({ onSaved }) {
         return () => clearTimeout(timer);
     }, [transcript, confidence]);
 
+    // Show wizard once transcript is final and mic has stopped
+    useEffect(() => {
+        if (transcript.trim() && micState === 'idle' && !wizardDone) {
+            // Small delay so QA results paint first
+            const t = setTimeout(() => setShowWizard(true), 600);
+            return () => clearTimeout(t);
+        }
+    }, [transcript, micState, wizardDone]);
+
     // ── Speech recognition ─────────────────────────────────────────────────────
     const startRecording = useCallback(() => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -89,6 +105,7 @@ export default function VoiceRecorder({ onSaved }) {
         // Clear previous on new recording
         setTranscript(''); setInterim(''); setConfidence(0);
         setParsed(emptyParsed); setQaResult(null);
+        setShowWizard(false); setWizardDone(false); setFollowUp({});
 
         const rec = new SR();
         recognitionRef.current = rec;
@@ -117,6 +134,13 @@ export default function VoiceRecorder({ onSaved }) {
     const clearAll = () => {
         setTranscript(''); setInterim(''); setConfidence(0);
         setParsed(emptyParsed); setQaResult(null); setMicState('idle');
+        setShowWizard(false); setWizardDone(false); setFollowUp({});
+    };
+
+    // ── Wizard complete ────────────────────────────────────────────────────────
+    const handleWizardDone = (answers) => {
+        setFollowUp(answers);
+        setWizardDone(true);
     };
 
     // ── Save ───────────────────────────────────────────────────────────────────
@@ -129,6 +153,14 @@ export default function VoiceRecorder({ onSaved }) {
                 formTemplate: 'site-inspection',
                 agentId: 'field-agent-01',
                 ...parsed,
+                // All follow-up answers (only those the wizard actually asked)
+                ...Object.fromEntries(
+                    Object.entries(followUp).map(([k, v]) => {
+                        if (k === 'rating') return [k, Number(v)];
+                        if (k === 'labourCount') return [k, parseInt(v, 10) || undefined];
+                        return [k, v];
+                    })
+                ),
             });
             clearAll();
             onSaved();
@@ -234,14 +266,26 @@ export default function VoiceRecorder({ onSaved }) {
                 <div className="qa-clear">🎉 All QA checks passed!</div>
             )}
 
+            {/* ── Follow-Up Question Wizard ─────────────────────────────────────── */}
+            {showWizard && hasTranscript && !isRecording && (
+                <div style={{ marginTop: 20 }}>
+                    <QuestionWizard
+                        parsed={parsed}
+                        rawText={transcript}
+                        onDone={handleWizardDone}
+                    />
+                </div>
+            )}
+
             {/* ── Actions ───────────────────────────────────────────────────────── */}
             <div className="action-row" style={{ marginTop: 16 }}>
                 <button
                     className="btn btn-success"
                     onClick={saveRecord}
-                    disabled={!hasTranscript || saving}
+                    disabled={!hasTranscript || saving || !wizardDone}
+                    title={!wizardDone && hasTranscript ? 'Please answer the follow-up questions first' : ''}
                 >
-                    {saving ? '⏳ Saving…' : '💾 Save Record'}
+                    {saving ? '⏳ Saving…' : wizardDone ? '💾 Save Record' : '💬 Answer questions to save'}
                 </button>
                 <button className="btn btn-ghost" onClick={clearAll} disabled={!hasTranscript && !interim}>
                     🗑 Clear

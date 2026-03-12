@@ -914,3 +914,225 @@ select.field-input option {
     font-weight: 700;
     flex-shrink: 0;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Question Wizard
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.wiz-container {
+    background: rgba(108, 99, 255, 0.06);
+    border: 1px solid rgba(108, 99, 255, 0.25);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: wizFadeIn 0.4s ease forwards;
+}
+
+@keyframes wizFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.wiz-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: rgba(108, 99, 255, 0.12);
+    border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+}
+
+.wiz-header-icon {
+    font-size: 1.1rem;
+}
+
+.wiz-header-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: #b39dff;
+}
+
+/* Body / Slide */
+.wiz-body {
+    padding: 22px 24px 24px;
+}
+
+.wiz-slide {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: slideIn 0.3s ease forwards;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(18px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Progress */
+.wiz-progress-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.wiz-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--clr-accent), var(--clr-accent-2));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
+.wiz-step-count {
+    font-size: 0.7rem;
+    color: rgba(179, 157, 255, 0.7);
+    text-align: right;
+    margin-bottom: 14px;
+    letter-spacing: .05em;
+}
+
+/* Question */
+.wiz-question-icon {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.wiz-question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--clr-text);
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 4px;
+}
+
+.wiz-question-hint {
+    font-size: 0.76rem;
+    color: var(--clr-muted);
+    text-align: center;
+    font-style: italic;
+    margin-bottom: 16px;
+}
+
+/* Text input row */
+.wiz-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.wiz-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(108, 99, 255, 0.35);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    color: var(--clr-text);
+    font-family: var(--font);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.wiz-input:focus {
+    border-color: var(--clr-accent);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.18);
+}
+
+.wiz-input::placeholder {
+    color: rgba(232, 234, 246, 0.2);
+}
+
+/* Mic button inside wizard */
+.wiz-mic-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--clr-accent), #9c88ff);
+    color: #fff;
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 10px rgba(108, 99, 255, 0.4);
+    transition: transform .15s, box-shadow .15s;
+    flex-shrink: 0;
+}
+
+.wiz-mic-btn:hover {
+    transform: scale(1.1);
+}
+
+.wiz-mic-btn.active {
+    background: linear-gradient(135deg, var(--clr-danger), #ff8fa3);
+    box-shadow: 0 2px 10px rgba(255, 77, 109, 0.45);
+    animation: micPulse 1.2s infinite;
+}
+
+/* Confirm / Next button */
+.wiz-confirm-btn {
+    margin-top: 6px;
+    width: 100%;
+}
+
+/* ── Done Slide ─────────────────────────────────────────────────────────── */
+.wiz-done-slide {
+    text-align: center;
+    animation: slideIn 0.35s ease forwards;
+}
+
+.wiz-done-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--clr-success);
+    margin-bottom: 4px;
+}
+
+.wiz-done-subtitle {
+    font-size: 0.8rem;
+    color: var(--clr-muted);
+    margin-bottom: 18px;
+}
+
+.wiz-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+.wiz-summary-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: rgba(0, 229, 160, 0.06);
+    border: 1px solid rgba(0, 229, 160, 0.15);
+    border-radius: 8px;
+    font-size: 0.83rem;
+}
+
+.wiz-summary-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.wiz-summary-label {
+    color: var(--clr-muted);
+    width: 130px;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+}
+
+.wiz-summary-value {
+    font-weight: 600;
+    color: var(--clr-text);
+    flex: 1;
+    word-break: break-word;
+}
